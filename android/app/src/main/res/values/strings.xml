@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MICKEY Friends Chat</string>
+    <string name="title_activity_main">MICKEY Friends Chat</string>
+    <string name="package_name">com.mickeyfriends.chat</string>
+    <string name="custom_url_scheme">com.mickeyfriends.chat</string>
+</resources>

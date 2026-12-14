@@ -1,0 +1,555 @@
+*{box-sizing:border-box} :root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#eef7ff;background:#061238} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 18%,#123f91 0,#071b51 38%,#030b25 100%);background-attachment:fixed}button,input{font:inherit}button{cursor:pointer;color:inherit}.screen{width:min(100%,520px);min-height:100vh;margin:auto;padding:22px 20px 92px}.hidden{display:none!important}.auth-screen{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:18px}.brand-logo{width:min(64vw,245px);height:min(64vw,245px);object-fit:contain;border-radius:24px;filter:drop-shadow(0 0 22px #087eff66)}h1{font-size:30px;margin:12px 0 4px;text-shadow:0 0 16px #1aaaff}.sub{color:#b8d5ff;margin:0 0 22px}.auth-form{width:100%;display:grid;gap:14px}.field{height:58px;border:2px solid #27cfff;border-radius:34px;display:flex;align-items:center;gap:13px;padding:0 17px;background:#061b4ccc;box-shadow:0 0 12px #08aaff55,inset 0 0 12px #1265c955}.field span{font-size:21px}.field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:white;font-size:16px}.field input::placeholder{color:#c1d7f7}.primary{height:60px;border:2px solid #83f4ff;border-radius:40px;background:linear-gradient(110deg,#087cff,#00c9ff,#0759e9);font-size:23px;font-weight:800;box-shadow:0 0 18px #00aaff99,inset 0 2px 7px #fff8;margin-top:8px}.switch-line{margin-top:22px;color:#c5dcff}.link-button{background:none;border:0;color:#ffe35b;text-decoration:underline;font-weight:800}.terms{font-size:13px;text-align:left;color:#dbeaff}.terms input{accent-color:#13cfff}.message{min-height:22px;color:#9beaff;font-size:14px}.topbar{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 20px}.brand-small{font-size:25px;font-weight:900;color:#43c8ff;text-shadow:0 0 12px #008cff}.top-actions{display:flex;gap:16px}.top-actions button,.bottom-nav button{border:0;background:none;font-size:27px}.stories{display:flex;justify-content:space-between;gap:12px;overflow:auto;padding:5px 0 20px}.story{display:grid;justify-items:center;gap:5px;min-width:55px}.avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#2ce7ff,#1452d5);border:3px solid #4bdcff;box-shadow:0 0 12px #14bfff88;font-weight:800;font-size:20px}.pink{background:linear-gradient(135deg,#ffb6d7,#a43f9e);border-color:#ff9dcc}.gold{background:linear-gradient(135deg,#ffe58a,#e68b25);border-color:#ffd66b}.green{background:linear-gradient(135deg,#8dffc2,#138a73);border-color:#54eaa8}.you{background:#132a55}.story small,.post-user small,.profile-card small{color:#a9c2e8}.feed-heading{font-size:19px;font-weight:800;margin:5px 0 12px}.feed-heading span{color:#ffe36a}.post{background:linear-gradient(145deg,#192d50,#10213f);border:1px solid #29476d;border-radius:18px;padding:14px;margin-bottom:20px;box-shadow:0 8px 25px #0005}.post-user{display:flex;align-items:center;gap:10px}.post-user small{display:block;font-size:12px}.mini{width:38px;height:38px;font-size:14px}.dots{margin-left:auto;color:#9db5d4}.post p{line-height:1.45}.post a{color:#5cbcff}.post-art{height:155px;border-radius:12px;background:radial-gradient(circle at 50% 25%,#315e9a,#09152e 70%);display:grid;place-content:center;text-align:center;font-size:45px;color:#dffaff}.post-art span{font-size:14px}.second{height:100px;background:linear-gradient(120deg,#183b6a,#3c5984)}.post-actions{display:flex;justify-content:space-between;gap:6px;margin-top:12px}.post-actions button{border:0;background:none;color:#b9d5f5;font-size:13px}.section-title{font-size:17px}.reels{display:flex;gap:10px;margin-bottom:20px}.reels div{height:125px;flex:1;border-radius:13px;background:linear-gradient(145deg,#145c9a,#101a39);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-size:24px}.reels small{font-size:11px}.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);height:72px;display:flex;justify-content:space-around;align-items:center;background:#0b1a35ed;border-top:1px solid #27476e;backdrop-filter:blur(12px)}.bottom-nav button{width:25%;height:100%;color:#91a8c9}.bottom-nav button.active{color:#27d7ff;text-shadow:0 0 14px #00caff}.menu-panel{padding-top:12px}.profile-card{display:flex;align-items:center;gap:15px;padding:18px;background:#172b4b;border:1px solid #2b4c73;border-radius:18px;margin-bottom:18px}.profile-avatar{width:70px;height:70px}.profile-card small{display:block}.online{color:#42e49b!important}.menu-item{display:block;width:100%;text-align:left;padding:17px 8px;background:none;border:0;border-bottom:1px solid #263f62;font-size:16px}.menu-item span{float:right;color:#9ab2d3}.logout{color:#ff8797;border:0}
+
+/* Friends & Requests screen */
+.friends-screen {
+  padding: 12px 0 90px;
+  min-height: 70vh;
+}
+.friends-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.friends-header h2 {
+  font-size: 19px;
+  margin: 0;
+  color: #55dfff;
+  text-shadow: 0 0 12px #008cff;
+}
+#friends-back {
+  background: #12315b;
+  border: 1px solid #27cfff;
+  border-radius: 22px;
+  padding: 9px 13px;
+}
+.friends-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.friends-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  color: white;
+  background: #10264a;
+  border: 1px solid #27cfff;
+  border-radius: 24px;
+  outline: none;
+}
+.friends-search button,
+.friend-action {
+  background: linear-gradient(110deg,#087cff,#00bfff);
+  border: 1px solid #83f4ff;
+  border-radius: 22px;
+  padding: 10px 15px;
+  font-weight: 700;
+}
+.friends-screen h3 {
+  color: #ffe36a;
+  font-size: 17px;
+  margin: 24px 0 12px;
+}
+.friend-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  margin-bottom: 10px;
+  background: linear-gradient(145deg,#192d50,#10213f);
+  border: 1px solid #29476d;
+  border-radius: 15px;
+}
+.friend-info {
+  flex: 1;
+  min-width: 0;
+}
+.friend-info small {
+  display: block;
+  color: #a9c2e8;
+}
+.friend-action {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+#friends-message {
+  color: #9beaff;
+  text-align: center;
+  min-height: 22px;
+}
+
+/* Mickey private chat bubbles */
+#private-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  min-height: 55vh;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.private-message {
+  max-width: 78%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  color: #fff;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.private-message.sent {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #087fc5, #07518d);
+  border: 1px solid #35cfff;
+  border-bottom-right-radius: 5px;
+}
+
+.private-message.received {
+  align-self: flex-start;
+  background: #172d50;
+  border: 1px solid #3976a5;
+  border-bottom-left-radius: 5px;
+}
+
+/* Mickey private chat bubbles */
+#private-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  min-height: 55vh;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.private-message {
+  max-width: 78%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  color: #fff;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.private-message.sent {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #087fc5, #07518d);
+  border: 1px solid #35cfff;
+  border-bottom-right-radius: 5px;
+}
+
+.private-message.received {
+  align-self: flex-start;
+  background: #172d50;
+  border: 1px solid #3976a5;
+  border-bottom-left-radius: 5px;
+}
+#private-chat-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 92px);
+  padding-bottom: 12px;
+}
+
+#private-chat-screen.hidden {
+  display: none !important;
+}
+
+#private-chat-messages {
+  flex: 1;
+  min-height: 50vh;
+  max-height: none;
+  overflow-y: auto;
+}
+
+#private-chat-form {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  background: #071b45;
+  padding: 12px;
+  border-radius: 16px;
+}
+.post-media {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 420px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+  margin: 12px auto;
+  background: #080d20;
+}
+.post {
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#dynamic-feed .post-media {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 260px !important;
+  max-height: 260px !important;
+  object-fit: contain !important;
+  display: block !important;
+  margin: 12px auto !important;
+}
+
+#dynamic-feed .post {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.post-media {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 420px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+  margin: 12px auto;
+  background: #080d20;
+}
+
+.post {
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+
+/* Mickey private chat mobile alignment fix */
+#private-chat-form {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#private-chat-form #private-chat-input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#private-chat-form label {
+  flex: 0 1 115px;
+  min-width: 0;
+  max-width: 115px;
+  font-size: 13px;
+  color: #fff;
+}
+
+#private-chat-form input[type="file"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px;
+  font-size: 10px;
+  box-sizing: border-box;
+}
+
+#private-chat-form button {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+}
+
+/* Mickey private chat mobile alignment fix */
+#private-chat-form {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#private-chat-form #private-chat-input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#private-chat-form label {
+  flex: 0 1 115px;
+  min-width: 0;
+  max-width: 115px;
+  font-size: 13px;
+  color: #fff;
+}
+
+#private-chat-form input[type="file"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px;
+  font-size: 10px;
+  box-sizing: border-box;
+}
+
+#private-chat-form button {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+}
+
+/* Mickey chat input and media icon design */
+#private-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#private-chat-form #private-chat-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 48px;
+  font-size: 16px;
+  padding: 12px 16px;
+}
+
+#private-chat-form .chat-media-button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #12315b;
+  border: 1px solid #27cfff;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+#private-chat-form input[type="file"] {
+  display: none;
+}
+
+#private-chat-form button {
+  flex: 0 0 auto;
+}
+
+/* Final Mickey chat toolbar */
+#private-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+
+#private-chat-form #private-chat-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  border-radius: 24px;
+  font-size: 15px;
+}
+
+#chat-attach-toggle,
+#chat-mic-button {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 13px;
+  font-size: 21px;
+  background: #12315b;
+  border: 1px solid #27cfff;
+}
+
+#chat-attach-menu {
+  position: absolute;
+  bottom: 75px;
+  left: 12px;
+  z-index: 20;
+  padding: 10px;
+  background: #10264a;
+  border: 1px solid #27cfff;
+  border-radius: 14px;
+}
+
+#chat-attach-menu button {
+  display: block;
+  margin: 5px;
+}
+
+/* Mickey Friends - Privacy & Security */
+.privacy-content {
+  padding: 18px;
+  max-width: 650px;
+  margin: 0 auto;
+  color: #eaf6ff;
+}
+.privacy-content h3 {
+  color: #36d8ff;
+  margin: 24px 0 12px;
+  text-shadow: 0 0 8px #087ca8;
+}
+.privacy-option {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 12px 0;
+  padding: 14px;
+  background: #10264a;
+  border: 1px solid #23618a;
+  border-radius: 14px;
+}
+.privacy-option select,
+.privacy-content > select,
+.privacy-content > input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: #fff;
+  background: #091a35;
+  border: 1px solid #27cfff;
+  border-radius: 10px;
+}
+.privacy-toggle {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.privacy-toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: #27cfff;
+}
+.privacy-content button {
+  margin: 8px 0;
+  padding: 12px 16px;
+  color: #fff;
+  background: #123b68;
+  border: 1px solid #27cfff;
+  border-radius: 12px;
+  font-weight: 600;
+}
+#privacy-status,
+#privacy-password-status {
+  color: #67e6ff;
+  min-height: 22px;
+}
+#privacy-blocked-list .friend-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin: 8px 0;
+  background: #10264a;
+  border: 1px solid #23618a;
+  border-radius: 12px;
+}
+@media (max-width: 480px) {
+  .privacy-content { padding: 14px; }
+  .privacy-content button { width: 100%; }
+}
+
+
+/* Mickey Friends Light Theme */
+body.light-theme {
+  background: #eaf4ff;
+  color: #10264a;
+}
+body.light-theme .privacy-content,
+body.light-theme .friends-screen {
+  color: #10264a;
+}
+body.light-theme .privacy-option,
+body.light-theme #privacy-blocked-list .friend-card {
+  background: #ffffff;
+  color: #10264a;
+  border-color: #54bde8;
+}
+body.light-theme .privacy-option select,
+body.light-theme .privacy-content > select,
+body.light-theme .privacy-content > input {
+  background: #f4faff;
+  color: #10264a;
+}
+
+
+.saved-post-card {
+  background: rgba(15, 35, 85, .78);
+  border: 1px solid rgba(65, 190, 255, .35);
+  border-radius: 14px;
+  padding: 15px;
+  margin: 12px 0;
+  color: #eef7ff;
+  box-shadow: 0 0 12px rgba(0, 170, 255, .12);
+}
+.saved-post-card h3 { margin: 0 0 10px; }
+.saved-post-card p { overflow-wrap: anywhere; }
+.saved-post-card button {
+  margin-top: 10px;
+  padding: 9px 13px;
+  border: 1px solid #46caff;
+  border-radius: 10px;
+  color: #fff;
+  background: #12366d;
+}
+
+/* Mickey account recovery */
+.recovery-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.recovery-links .link-button,
+#recovery-back {
+  color: #7ceaff;
+  background: transparent;
+  border: 0;
+  padding: 10px 4px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.recovery-panel {
+  width: 100%;
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid rgba(74, 205, 255, .55);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(10, 35, 91, .96), rgba(3, 13, 43, .98));
+  box-shadow: 0 0 22px rgba(40, 185, 255, .18);
+}
+.recovery-panel h3 {
+  color: #ffe477;
+  text-align: center;
+  margin: 0 0 10px;
+}
+.recovery-panel > p {
+  text-align: center;
+  color: #b9dfff;
+}
+.recovery-panel .field {
+  margin: 12px 0;
+}
+.recovery-panel .primary {
+  width: 100%;
+  margin-top: 10px;
+}
+.recovery-panel .hidden {
+  display: none !important;
+}

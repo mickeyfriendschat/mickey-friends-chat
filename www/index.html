@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06133b">
+  <title>Mickey Friends Chat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <section id="auth" class="screen auth-screen">
+      <img class="brand-logo" src="assets/logo.png" alt="Mickey Friends Chat">
+      <h1 id="auth-title">Welcome Back!</h1>
+      <p class="sub">Your friends are just a message away 💙</p>
+      <form id="login-form" class="auth-form">
+        <label class="field"><span>👤</span><input id="login-email" autocomplete="username" placeholder="Email / User Name" required></label>
+        <label class="field"><span>🔒</span><input id="login-password" type="password" autocomplete="current-password" placeholder="Password" required></label>
+        <button class="primary" type="submit">⇥ &nbsp; Login</button>
+        <div class="recovery-links">
+          <button type="button" id="forgot-password" class="link-button">Forgot Password?</button>
+          <button type="button" id="forgot-username" class="link-button">Forgot Username?</button>
+        </div>
+      </form>
+      <section id="recovery-panel" class="recovery-panel hidden">
+        <h3 id="recovery-title">Account Recovery 💙</h3>
+        <p id="recovery-description">Enter your registered email address.</p>
+        <label class="field"><span>✉️</span><input id="recovery-email" type="email" placeholder="Registered Email" autocomplete="email" required></label>
+        <button type="button" id="recovery-send" class="primary">Send OTP</button>
+        <label class="field hidden" id="recovery-otp-row"><span>🔐</span><input id="recovery-otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP"></label>
+        <label class="field hidden" id="recovery-new-password-row"><span>🔒</span><input id="recovery-new-password" type="password" minlength="10" placeholder="New password (10+ characters)"></label>
+        <button type="button" id="recovery-verify" class="primary hidden">Verify OTP</button>
+        <button type="button" id="recovery-back" class="link-button">Back to Login</button>
+        <p id="recovery-message" class="message" role="status"></p>
+      </section>
+      <form id="signup-form" class="auth-form hidden">
+        <label class="field"><span>👤</span><input id="signup-name" placeholder="Full Name" required></label>
+        <label class="field"><span>✉️</span><input id="signup-email" type="email" placeholder="Email Address" required></label>
+        <label class="field"><span>📱</span><input id="signup-mobile" type="tel" placeholder="Mobile Number (optional)"></label>
+        <label class="field"><span>🔒</span><input id="signup-password" type="password" minlength="10" placeholder="Password (min. 10 characters)" required></label>
+        <label class="field"><span>🔒</span><input id="signup-confirm" type="password" minlength="10" placeholder="Confirm Password" required></label>
+        <label class="terms"><input id="terms" type="checkbox" required> I agree to the <u>Terms & Conditions</u> and <u>Privacy Policy</u></label>
+        <button class="primary" type="submit">＋ &nbsp; Sign Up</button>
+      </form>
+      <p class="switch-line"><span id="switch-prompt">New to Mickey?</span> <button id="switch-auth" class="link-button">Sign Up</button></p>
+      <p id="auth-message" class="message" role="status"></p>
+    </section>
+
+    <section id="home" class="screen home-screen hidden">
+      <header class="topbar">
+        <div class="brand-small">🐭 <span>MICKEY</span></div>
+        <div class="top-actions"><button id="feed-search-button" aria-label="Search">⌕</button><button id="create-post-button" aria-label="Create Post">＋</button><button aria-label="Notifications">♧</button></div>
+      </header>
+      <nav class="stories" id="dynamic-stories" aria-label="Friends Stories"></nav>
+      <section id="create-post-panel" class="create-post-panel hidden">
+        <h3>Create a Post 💙</h3>
+        <textarea id="new-post-caption" placeholder="What's on your mind?" maxlength="3000"></textarea>
+        <label class="media-upload-label">📷 Add Photo / Video
+          <input id="new-post-media" type="file" accept="image/*,video/*">
+        </label>
+        <div id="post-media-preview"></div>
+        <button id="publish-post-button" type="button">💙 Publish Post</button>
+        <button id="cancel-post-button" type="button">Cancel</button>
+        <p id="post-status" role="status"></p>
+      </section>
+      <div class="feed-heading">Friends Feed <span>✦</span></div>
+      <div id="dynamic-feed"></div>
+      <section id="menu-panel" class="menu-panel hidden">
+        <div class="profile-card"><div class="avatar profile-avatar" id="profile-initial">M</div><div><b id="profile-name">Mickey</b><small id="profile-handle">@mickey</small><small class="online">● Online</small></div></div>
+        <label class="menu-item">📷 Change Profile Photo<input id="profile-photo-input" type="file" accept="image/*" hidden></label>
+        <button id="saved-posts-button" class="menu-item">▣ &nbsp; Saved Posts <span>›</span></button>
+        <button id="friends-menu-button" class="menu-item">♧ &nbsp; Friends & Requests <span>›</span></button>
+        <button id="night-sky-button" class="menu-item">☾ &nbsp; Night Sky Themes <span>›</span></button>
+        <button id="privacy-menu-button" class="menu-item">♙ &nbsp; Privacy & Security <span>›</span></button>
+        <button id="settings-menu-button" class="menu-item">⚙️ &nbsp; Settings & Notifications <span>›</span></button>
+        
+        <button id="enable-notifications" class="menu-item">🔔 &nbsp; Enable Notifications <span>›</span></button>
+        <button id="help-support-button" class="menu-item">ⓘ &nbsp; Help & Support <span>›</span></button>
+        <button id="logout" class="menu-item logout">⇥ &nbsp; Log Out</button>
+      </section>
+
+      <section id="friends-screen" class="friends-screen hidden">
+        <header class="friends-header">
+          <button id="friends-back" type="button">← Back</button>
+          <h2>Friends & Requests 💙</h2>
+        </header>
+        <div class="friends-search">
+          <input id="friend-search" placeholder="Search by name or username">
+          <button id="friend-search-button" type="button">Search</button>
+        </div>
+        <div id="friend-search-results"></div>
+        <h3>📩 Friend Requests</h3>
+        <div id="friend-requests"></div>
+        <h3>👥 My Friends</h3>
+        <div id="my-friends"></div>
+        <p id="friends-message" role="status"></p>
+      </section>
+
+      <section id="private-chat-screen" class="friends-screen hidden">
+        <header class="friends-header">
+          <button id="private-chat-back" type="button">← Back</button>
+          <h2 id="private-chat-title">Private Chat 💙</h2>
+        </header>
+        <div id="private-chat-messages"></div>
+        <form id="private-chat-form" class="friends-search">
+          <button type="button" id="chat-attach-toggle">＋</button>
+          <div id="chat-attach-menu" class="hidden">
+            <button type="button" id="chat-photo-choice">📷 Photo</button>
+            <button type="button" id="chat-video-choice">🎥 Video</button>
+          </div>
+          <input id="private-chat-media" type="file" accept="image/*,video/*" hidden>
+          <input id="private-chat-input" placeholder="Type a message..." maxlength="3000">
+          <button type="button" id="chat-mic-button">🎙️</button>
+          <button type="submit">Send</button>
+        </form>
+        <p id="private-chat-status" role="status"></p>
+      </section>
+
+
+      <section id="privacy-screen" class="friends-screen hidden">
+        <header class="friends-header">
+          <button id="privacy-back" type="button">← Back</button>
+          <h2>🔐 Privacy & Security</h2>
+        </header>
+
+        <div class="privacy-content">
+          <h3>🔒 Account Privacy</h3>
+          <label class="privacy-option">Account Type
+            <select id="privacy-account">
+              <option value="public">Public Account</option>
+              <option value="private">Private Account</option>
+            </select>
+          </label>
+
+          <h3>💬 Messaging</h3>
+          <label class="privacy-option">Who can message me?
+            <select id="privacy-messages">
+              <option value="everyone">Everyone</option>
+              <option value="friends">Friends only</option>
+              <option value="noone">Nobody</option>
+            </select>
+          </label>
+
+          <h3>🟢 Online Status</h3>
+          <label class="privacy-option privacy-toggle">
+            Show my online status
+            <input type="checkbox" id="privacy-online" checked>
+          </label>
+
+          <h3>👁️ Profile Visibility</h3>
+          <label class="privacy-option">Who can see my profile?
+            <select id="privacy-profile">
+              <option value="everyone">Everyone</option>
+              <option value="friends">Friends only</option>
+            </select>
+          </label>
+
+          <button id="privacy-save" type="button">💙 Save Privacy Settings</button>
+          <p id="privacy-status" role="status"></p>
+
+          <h3>🚫 Block Friends</h3>
+          <select id="privacy-friend-select"><option value="">Select a friend</option></select>
+          <button id="privacy-block-friend" type="button">🚫 Block Selected Friend</button>
+
+          <h3>🚫 Blocked Friends</h3>
+          <div id="privacy-blocked-list"></div>
+
+          <h3>🔑 Change Password</h3>
+          <input id="privacy-current-password" type="password" placeholder="Current password">
+          <input id="privacy-new-password" type="password" placeholder="New password (10+ characters)">
+          <button id="privacy-change-password" type="button">Update Password</button>
+          <p id="privacy-password-status" role="status"></p>
+        </div>
+      </section>
+
+      
+<section id="settings-screen" class="friends-screen hidden">
+  <header class="friends-header">
+    <button id="settings-back" type="button">← Back</button>
+    <h2>⚙️ Settings & Notifications</h2>
+  </header>
+  <div class="privacy-content">
+    <h3>🎨 Appearance</h3>
+    <label class="privacy-option">App Theme
+      <select id="setting-theme">
+        <option value="dark">Dark Mickey 💙</option>
+        <option value="light">Light Theme ☀️</option>
+      </select>
+    </label>
+    <h3>🌐 Language</h3>
+    <label class="privacy-option">App Language
+      <select id="setting-language">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+      </select>
+    </label>
+    <h3>🔊 Sound</h3>
+    <label class="privacy-option privacy-toggle">App sounds
+      <input type="checkbox" id="setting-sound" checked>
+    </label>
+    <h3>🔔 Notification Preferences</h3>
+    <label class="privacy-option privacy-toggle">New messages
+      <input type="checkbox" id="notify-messages" checked>
+    </label>
+    <label class="privacy-option privacy-toggle">Friend requests
+      <input type="checkbox" id="notify-requests" checked>
+    </label>
+    <label class="privacy-option privacy-toggle">Likes
+      <input type="checkbox" id="notify-likes" checked>
+    </label>
+    <label class="privacy-option privacy-toggle">Comments
+      <input type="checkbox" id="notify-comments" checked>
+    </label>
+    <button id="settings-save" type="button">💙 Save All Settings</button>
+    <button id="settings-enable-notifications" type="button">🔔 Enable Device Notifications</button>
+    <p id="settings-status" role="status"></p>
+  </div>
+</section>
+
+
+<section id="saved-posts-screen" class="friends-screen hidden">
+  <header class="friends-header">
+    <button id="saved-posts-back" type="button">← Back</button>
+    <h2>▣ Saved Posts 💙</h2>
+  </header>
+  <div id="saved-posts-list" class="privacy-content">Loading saved posts...</div>
+</section>
+
+<section id="help-support-screen" class="friends-screen hidden">
+  <header class="friends-header">
+    <button id="help-support-back" type="button">← Back</button>
+    <h2>ⓘ Help & Support</h2>
+  </header>
+  <div class="privacy-content">
+    <h3>🐭 Mickey Friends Chat</h3>
+    <p>Welcome! Here are some quick tips:</p>
+    <p>💬 <b>Private Chat:</b> Open Friends & Requests and select a friend to chat.</p>
+    <p>📷 <b>Create Post:</b> Use the + button to share text, photos or videos.</p>
+    <p>▣ <b>Saved Posts:</b> Save a post from the feed and find it in Saved Posts.</p>
+    <p>🔔 <b>Notifications:</b> Allow notifications in your browser settings.</p>
+    <p>🔒 <b>Privacy:</b> Manage account privacy and blocked friends in Privacy & Security.</p>
+    <p>⚙️ <b>Settings:</b> Change theme, language and notification preferences.</p>
+    <p>💙 If something is not working, refresh the app and sign in again.</p>
+  </div>
+</section>
+
+<section id="calls-screen" class="friends-screen hidden">
+        <header class="friends-header">
+          <h2>📞 Mickey Calls 💙</h2>
+        </header>
+        <div style="text-align:center;padding:45px 15px">
+          <div style="font-size:65px">☎️</div>
+          <h3>Stay Connected!</h3>
+          <p>Voice and video calling coming soon. 💙</p>
+        </div>
+      </section>
+
+      <nav class="bottom-nav">
+        <button class="active" data-tab="feed" aria-label="Feed">▤</button>
+        <button data-tab="chat" aria-label="Chat">☏</button>
+        <button data-tab="calls" aria-label="Calls">♧</button>
+        <button data-tab="menu" aria-label="Menu">☰</button>
+      </nav>
+    </section>
+  </main>
+  <script src="http://127.0.0.1:4000/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

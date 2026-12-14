@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+android/.gradle/
+android/build/
+android/app/build/
+
+*.backup
+*.before-*
+*.corrupt-*
+check-backup.js

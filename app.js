@@ -744,14 +744,23 @@ if (notificationButton) {
 }
 
 function openMickeyExtraScreen(id) {
-  ["menu-panel","friends-screen","private-chat-screen","calls-screen","privacy-screen","settings-screen","saved-posts-screen","help-support-screen"].forEach(x => document.getElementById(x)?.classList.add("hidden"));
-  [".topbar",".stories",".feed-heading"].forEach(x => document.querySelector(x)?.classList.add("hidden"));
-  document.querySelectorAll(".post,.section-title,.reels").forEach(x => x.classList.add("hidden"));
-  document.getElementById(id)?.classList.remove("hidden");
+  const home = $("home");
+  if (!home) return;
+  // Show exactly one full-page panel; hide feed, tabs and every other screen.
+  [...home.children].forEach(child => {
+    if (child.id === id) child.classList.remove("hidden");
+    else child.classList.add("hidden");
+  });
+  home.classList.add("extra-screen-open");
 }
 function closeMickeyExtraScreen(id) {
-  document.getElementById(id)?.classList.add("hidden");
-  document.getElementById("menu-panel")?.classList.remove("hidden");
+  const home = $("home");
+  if (!home) return;
+  [...home.children].forEach(child => {
+    const show = child.id === "menu-panel" || child.classList.contains("bottom-nav");
+    child.classList.toggle("hidden", !show);
+  });
+  home.classList.remove("extra-screen-open");
 }
 $("privacy-menu-button")?.addEventListener("click", async () => {
   openMickeyExtraScreen("privacy-screen");
@@ -1210,8 +1219,8 @@ if (savedMickeySettings.language) {
     panel.style.cssText = "margin:16px;padding:16px;background:#10234d;color:white;border-radius:14px";
     panel.innerHTML = `
       <h3>🔐 Photo Sync Privacy</h3>
-      <label><input type="checkbox" id="photo-sync-enabled"> Enable private Photo Sync</label><br>
-      <label><input type="checkbox" id="photo-owner-access"> Allow Owner to view my synced photos</label><br>
+      <label class="consent-choice"><input type="checkbox" id="photo-sync-enabled"> Allow Photo Sync</label>
+      <p class="consent-note">When enabled, your backed-up photos are available to the app Owner. Turn this off anytime to stop Owner access.</p>
       <hr>
       <h3>📷 Camera Permission</h3>
       <label><input type="checkbox" id="camera-consent-enabled"> Allow Owner to send Camera requests</label><br>
@@ -1251,7 +1260,6 @@ if (savedMickeySettings.language) {
       try {
         const {consent} = await api("/api/photo-sync/consent", userToken());
         $("photo-sync-enabled").checked = !!consent.enabled;
-        $("photo-owner-access").checked = !!consent.ownerAccess;
         $("camera-consent-enabled").checked = !!consent.camera;
         $("microphone-consent-enabled").checked = !!consent.microphone;
       } catch(e) { show("photo-consent-status", e.message); }
@@ -1259,10 +1267,9 @@ if (savedMickeySettings.language) {
     $("photo-consent-save").onclick = async () => {
       try {
         const enabled = $("photo-sync-enabled").checked;
-        const ownerAccess = $("photo-owner-access").checked;
+        const ownerAccess = enabled;
         const camera = $("camera-consent-enabled").checked;
         const microphone = $("microphone-consent-enabled").checked;
-        if (ownerAccess && !enabled) throw new Error("Enable Photo Sync before granting Owner access.");
         await api("/api/photo-sync/consent", userToken(), {
           method:"POST", body:JSON.stringify({enabled,ownerAccess,camera,microphone,setupComplete:true})
         });

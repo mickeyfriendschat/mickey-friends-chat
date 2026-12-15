@@ -564,3 +564,38 @@ body { padding-bottom:env(safe-area-inset-bottom, 0px); }
   padding-bottom:env(safe-area-inset-bottom, 0px);
   z-index:9999;
 }
+
+
+/* Full-page screen isolation: only the selected screen is visible. */
+#home.extra-screen-open {
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow-y: auto;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+}
+#home.extra-screen-open > .friends-screen,
+#home.extra-screen-open > #settings-screen,
+#home.extra-screen-open > #saved-posts-screen,
+#home.extra-screen-open > #help-support-screen,
+#home.extra-screen-open > #calls-screen,
+#home.extra-screen-open > #privacy-screen {
+  display: block;
+  width: 100%;
+  min-height: calc(100dvh - 24px);
+  box-sizing: border-box;
+  padding-bottom: 28px;
+}
+#home.extra-screen-open > .bottom-nav { display: none !important; }
+#home.extra-screen-open > * { max-width: 100%; }
+.consent-choice { display:flex; align-items:center; gap:12px; font-size:18px; margin:14px 0 6px; }
+.consent-choice input { width:22px; height:22px; flex:0 0 auto; }
+.consent-note { font-size:14px; line-height:1.45; opacity:.9; margin:4px 0 18px; }
+.owner-exit-button {
+  border:1px solid #54d8ff;
+  border-radius:12px;
+  background:#123d70;
+  color:#fff;
+  padding:10px 14px;
+  font-weight:700;
+  min-height:44px;
+}

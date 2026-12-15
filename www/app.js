@@ -1161,8 +1161,8 @@ if (savedMickeySettings.language) {
   $("owner-mic-request")?.addEventListener("click", () => requestDevice("microphone"));
 
   // User consent and approval panel
-  const home = $("home");
-  if (home && !$("mickey-device-consent-ui")) {
+  const settings = $("settings-screen");
+  if (settings && !$("mickey-device-consent-ui")) {
     const panel = document.createElement("section");
     panel.id = "mickey-device-consent-ui";
     panel.className = "card";
@@ -1182,7 +1182,22 @@ if (savedMickeySettings.language) {
       <hr>
       <h3>🎙️ Microphone Requests</h3><div id="mic-pending-list">No pending requests.</div>
       <p>Camera and microphone requests require your approval. You can stop an approved session at any time. This panel manages consent only; live streaming is not yet connected.</p>`;
-    home.prepend(panel);
+    panel.classList.add("hidden");
+    settings.append(panel);
+    const settingsContent = settings.querySelector(".privacy-content");
+    const back = document.createElement("button");
+    back.type = "button";
+    back.textContent = "← Back to Settings";
+    back.addEventListener("click", () => {
+      panel.classList.add("hidden");
+      settingsContent?.classList.remove("hidden");
+    });
+    panel.prepend(back);
+    $("photo-sync-open")?.addEventListener("click", () => {
+      settingsContent?.classList.add("hidden");
+      panel.classList.remove("hidden");
+      loadConsent();
+    });
 
     const userToken = () => localStorage.getItem("mickeyToken");
     async function loadConsent() {

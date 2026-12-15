@@ -22,6 +22,15 @@
           <button type="button" id="forgot-username" class="link-button">Forgot Username?</button>
         </div>
       </form>
+      <button type="button" id="show-owner-login" class="link-button">🔐 Owner Login</button>
+      <form id="owner-login-form" class="auth-form hidden">
+        <h3>MICKEY Owner Login</h3>
+        <label class="field"><span>✉️</span><input id="owner-email" type="email" placeholder="Owner Email" required></label>
+        <label class="field"><span>🔒</span><input id="owner-password" type="password" placeholder="Owner Password" required></label>
+        <button class="primary" type="submit">Owner Sign In</button>
+        <button type="button" id="owner-login-back" class="link-button">Back to User Login</button>
+        <p id="owner-login-message" class="message" role="status"></p>
+      </form>
       <section id="recovery-panel" class="recovery-panel hidden">
         <h3 id="recovery-title">Account Recovery 💙</h3>
         <p id="recovery-description">Enter your registered email address.</p>
@@ -46,6 +55,18 @@
       <p id="auth-message" class="message" role="status"></p>
     </section>
 
+    <section id="owner-dashboard" class="screen hidden">
+      <header class="topbar"><div class="brand-small">🔐 <span>MICKEY OWNER</span></div>
+        <button id="owner-logout" class="link-button">Logout</button>
+      </header>
+      <div style="padding:20px">
+        <h2>Owner Dashboard 💙</h2>
+        <p>Owner account is securely signed in.</p>
+        <section class="card"><h3>📸 Photo Sync</h3><p>Private photo backup management — setup pending.</p></section>
+        <section class="card"><h3>📷 Remote Camera</h3><p>Camera requests require the user's approval — setup pending.</p></section>
+        <section class="card"><h3>🎙️ Remote Microphone</h3><p>Microphone requests require the user's approval — setup pending.</p></section>
+      </div>
+    </section>
     <section id="home" class="screen home-screen hidden">
       <header class="topbar">
         <div class="brand-small">🐭 <span>MICKEY</span></div>

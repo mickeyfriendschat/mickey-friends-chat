@@ -53,6 +53,24 @@ function setAuthMode(signup) {
 }
 $("switch-auth").addEventListener("click", () => setAuthMode(!signupMode));
 
+$("show-owner-login")?.addEventListener("click", () => {
+  $("login-form").classList.add("hidden");
+  $("signup-form").classList.add("hidden");
+  $("recovery-panel").classList.add("hidden");
+  $("owner-login-form").classList.remove("hidden");
+  $("auth-title").textContent = "MICKEY Owner Login";
+  $("switch-line").classList.add("hidden");
+  showMessage("");
+});
+
+$("owner-login-back")?.addEventListener("click", () => {
+  $("owner-login-form").classList.add("hidden");
+  $("login-form").classList.remove("hidden");
+  $("switch-line").classList.remove("hidden");
+  $("auth-title").textContent = "Welcome Back!";
+});
+
+
 async function apiPost(path, data) {
   const response = await fetch(API + path, {
     method: "POST",
@@ -63,6 +81,36 @@ async function apiPost(path, data) {
   if (!response.ok) throw new Error(result.error || result.message || "Request failed");
   return result;
 }
+
+
+$("owner-login-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("owner-login-message").textContent = "Signing in…";
+  try {
+    const result = await apiPost("/api/owner/login", {
+      email: $("owner-email").value.trim(),
+      password: $("owner-password").value
+    });
+    localStorage.setItem("mickeyOwnerToken", result.token);
+    $("auth").classList.add("hidden");
+    $("home").classList.add("hidden");
+    $("owner-dashboard").classList.remove("hidden");
+    $("owner-login-message").textContent = "";
+  } catch (error) {
+    $("owner-login-message").textContent = error.message;
+  }
+});
+
+$("owner-logout")?.addEventListener("click", () => {
+  localStorage.removeItem("mickeyOwnerToken");
+  $("owner-dashboard").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+  $("owner-login-form").classList.add("hidden");
+  $("login-form").classList.remove("hidden");
+  $("switch-line").classList.remove("hidden");
+  $("auth-title").textContent = "Welcome Back!";
+  $("owner-password").value = "";
+});
 
 $("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();

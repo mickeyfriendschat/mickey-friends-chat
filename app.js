@@ -1,6 +1,6 @@
 // Mickey Friends Chat starter frontend.
-// The API server is expected at http://127.0.0.1:4001 when running on the same Android phone.
-const API = "http://127.0.0.1:4001";
+// The API server is expected at http://127.0.0.1:4000 when running on the same Android phone.
+const API = "http://127.0.0.1:4000";
 const $ = (id) => document.getElementById(id);
 let signupMode = false;
 let currentUser = null;

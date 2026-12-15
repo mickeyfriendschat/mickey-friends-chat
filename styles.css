@@ -553,3 +553,14 @@ body.light-theme .privacy-content > input {
 .recovery-panel .hidden {
   display: none !important;
 }
+
+/* Android safe-area navigation fix */
+html { min-height:100%; }
+body { padding-bottom:env(safe-area-inset-bottom, 0px); }
+.screen { padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)); }
+.bottom-nav {
+  bottom:env(safe-area-inset-bottom, 0px);
+  height:calc(72px + env(safe-area-inset-bottom, 0px));
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+  z-index:9999;
+}

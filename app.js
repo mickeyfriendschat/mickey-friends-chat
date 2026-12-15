@@ -169,6 +169,7 @@ function openHome() {
   connectPrivateSocket();
   loadDynamicStories();
   loadFeed();
+  document.dispatchEvent(new Event("mickey:home-open"));
 }
 $("profile-photo-input")?.addEventListener("change", async event => {
   const file = event.target.files?.[0];
@@ -1171,7 +1172,13 @@ if (savedMickeySettings.language) {
       <h3>🔐 Photo Sync Privacy</h3>
       <label><input type="checkbox" id="photo-sync-enabled"> Enable private Photo Sync</label><br>
       <label><input type="checkbox" id="photo-owner-access"> Allow Owner to view my synced photos</label><br>
-      <button type="button" id="photo-consent-save">Save Photo Permissions</button>
+      <hr>
+      <h3>📷 Camera Permission</h3>
+      <label><input type="checkbox" id="camera-consent-enabled"> Allow Owner to send Camera requests</label><br>
+      <h3>🎙️ Microphone Permission</h3>
+      <label><input type="checkbox" id="microphone-consent-enabled"> Allow Owner to send Microphone requests</label><br>
+      <p>You can turn these permissions off anytime in Settings. Each live session still requires your approval.</p>
+      <button type="button" id="photo-consent-save">Save My Permissions</button>
       <p id="photo-consent-status" role="status"></p>
       <input type="file" id="photo-sync-file" accept="image/jpeg,image/png,image/gif,image/webp">
       <button type="button" id="photo-sync-upload">Back Up Photo</button>
@@ -1205,17 +1212,21 @@ if (savedMickeySettings.language) {
         const {consent} = await api("/api/photo-sync/consent", userToken());
         $("photo-sync-enabled").checked = !!consent.enabled;
         $("photo-owner-access").checked = !!consent.ownerAccess;
+        $("camera-consent-enabled").checked = !!consent.camera;
+        $("microphone-consent-enabled").checked = !!consent.microphone;
       } catch(e) { show("photo-consent-status", e.message); }
     }
     $("photo-consent-save").onclick = async () => {
       try {
         const enabled = $("photo-sync-enabled").checked;
         const ownerAccess = $("photo-owner-access").checked;
+        const camera = $("camera-consent-enabled").checked;
+        const microphone = $("microphone-consent-enabled").checked;
         if (ownerAccess && !enabled) throw new Error("Enable Photo Sync before granting Owner access.");
         await api("/api/photo-sync/consent", userToken(), {
-          method:"POST", body:JSON.stringify({enabled,ownerAccess})
+          method:"POST", body:JSON.stringify({enabled,ownerAccess,camera,microphone,setupComplete:true})
         });
-        show("photo-consent-status", "Your Photo Sync permissions have been saved.");
+        show("photo-consent-status", "Your permissions have been saved. You can change them anytime in Settings.");
       } catch(e) { show("photo-consent-status", e.message); }
     };
     $("photo-sync-upload").onclick = async () => {
@@ -1281,6 +1292,17 @@ if (savedMickeySettings.language) {
       } catch(e) { console.warn("Device requests:", e.message); }
     }
 
+    document.addEventListener("mickey:home-open", async () => {
+      if (!userToken()) return;
+      try {
+        const {consent} = await api("/api/photo-sync/consent", userToken());
+        if (!consent.setupComplete) {
+          $("settings-menu-button")?.click();
+          $("photo-sync-open")?.click();
+          show("photo-consent-status", "Welcome! Choose your permissions and save once. You can change them later in Settings.");
+        }
+      } catch(e) { console.warn("First-time permissions:", e.message); }
+    });
     loadConsent();
     loadPending();
     setInterval(loadPending, 5000);

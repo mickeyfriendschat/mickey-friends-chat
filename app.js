@@ -1100,3 +1100,174 @@ if (savedMickeySettings.language) {
     }
   });
 })();
+
+
+// MICKEY PHOTO SYNC + DEVICE CONSENT CONTROLS
+(() => {
+  const $ = id => document.getElementById(id);
+  const api = async (path, token, options={}) => {
+    const response = await fetch(API + path, {
+      ...options,
+      headers: {...(options.body instanceof FormData ? {} : {"Content-Type":"application/json"}), Authorization:"Bearer " + token, ...(options.headers||{})}
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Request failed");
+    return data;
+  };
+  const show = (id, message) => { if ($(id)) $(id).textContent = message; };
+
+  // Owner dashboard
+  $("owner-load-photos")?.addEventListener("click", async () => {
+    const token = localStorage.getItem("mickeyOwnerToken");
+    try {
+      const {photos} = await api("/api/photo-sync/owner", token);
+      const list = $("owner-photo-list");
+      list.replaceChildren();
+      if (!photos.length) list.textContent = "No photos shared with Owner yet.";
+      for (const photo of photos) {
+        const item = document.createElement("p");
+        const link = document.createElement("button");
+        link.textContent = "Download " + photo.originalName + " (User: " + photo.userId + ")";
+        link.onclick = async () => {
+          try {
+            const response = await fetch(API + "/api/photo-sync/owner/" + encodeURIComponent(photo.id), {headers:{Authorization:"Bearer " + token}});
+            if (!response.ok) throw new Error("Download failed");
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = photo.originalName; a.click();
+            URL.revokeObjectURL(url);
+          } catch(e) { alert(e.message); }
+        };
+        item.append(link); list.append(item);
+      }
+    } catch(e) { show("owner-photo-list", e.message); }
+  });
+
+  async function requestDevice(kind) {
+    const isCamera = kind === "camera";
+    const userId = $(isCamera ? "camera-user-id" : "mic-user-id").value.trim();
+    const statusId = isCamera ? "camera-request-status" : "mic-request-status";
+    if (!userId) return show(statusId, "Enter the user's ID first.");
+    try {
+      const token = localStorage.getItem("mickeyOwnerToken");
+      const {session} = await api("/api/owner/device-sessions", token, {
+        method:"POST", body:JSON.stringify({userId,kind})
+      });
+      show(statusId, "Request sent. Session: " + session.id + " — waiting for user approval.");
+    } catch(e) { show(statusId, e.message); }
+  }
+  $("owner-camera-request")?.addEventListener("click", () => requestDevice("camera"));
+  $("owner-mic-request")?.addEventListener("click", () => requestDevice("microphone"));
+
+  // User consent and approval panel
+  const home = $("home");
+  if (home && !$("mickey-device-consent-ui")) {
+    const panel = document.createElement("section");
+    panel.id = "mickey-device-consent-ui";
+    panel.className = "card";
+    panel.style.cssText = "margin:16px;padding:16px;background:#10234d;color:white;border-radius:14px";
+    panel.innerHTML = `
+      <h3>🔐 Photo Sync Privacy</h3>
+      <label><input type="checkbox" id="photo-sync-enabled"> Enable private Photo Sync</label><br>
+      <label><input type="checkbox" id="photo-owner-access"> Allow Owner to view my synced photos</label><br>
+      <button type="button" id="photo-consent-save">Save Photo Permissions</button>
+      <p id="photo-consent-status" role="status"></p>
+      <input type="file" id="photo-sync-file" accept="image/jpeg,image/png,image/gif,image/webp">
+      <button type="button" id="photo-sync-upload">Back Up Photo</button>
+      <button type="button" id="photo-sync-list">View My Backups</button>
+      <div id="photo-sync-results"></div>
+      <hr>
+      <h3>📷 Camera Requests</h3><div id="camera-pending-list">No pending requests.</div>
+      <hr>
+      <h3>🎙️ Microphone Requests</h3><div id="mic-pending-list">No pending requests.</div>
+      <p>Camera and microphone requests require your approval. You can stop an approved session at any time. This panel manages consent only; live streaming is not yet connected.</p>`;
+    home.prepend(panel);
+
+    const userToken = () => localStorage.getItem("mickeyToken");
+    async function loadConsent() {
+      try {
+        const {consent} = await api("/api/photo-sync/consent", userToken());
+        $("photo-sync-enabled").checked = !!consent.enabled;
+        $("photo-owner-access").checked = !!consent.ownerAccess;
+      } catch(e) { show("photo-consent-status", e.message); }
+    }
+    $("photo-consent-save").onclick = async () => {
+      try {
+        const enabled = $("photo-sync-enabled").checked;
+        const ownerAccess = $("photo-owner-access").checked;
+        if (ownerAccess && !enabled) throw new Error("Enable Photo Sync before granting Owner access.");
+        await api("/api/photo-sync/consent", userToken(), {
+          method:"POST", body:JSON.stringify({enabled,ownerAccess})
+        });
+        show("photo-consent-status", "Your Photo Sync permissions have been saved.");
+      } catch(e) { show("photo-consent-status", e.message); }
+    };
+    $("photo-sync-upload").onclick = async () => {
+      try {
+        if (!$("photo-sync-enabled").checked) throw new Error("Enable Photo Sync first.");
+        const file = $("photo-sync-file").files[0];
+        if (!file) throw new Error("Choose a photo first.");
+        const form = new FormData(); form.append("photo", file);
+        await api("/api/photo-sync/upload", userToken(), {method:"POST",body:form});
+        show("photo-sync-results", "Photo backup uploaded successfully.");
+        $("photo-sync-file").value = "";
+      } catch(e) { show("photo-sync-results", e.message); }
+    };
+    $("photo-sync-list").onclick = async () => {
+      try {
+        const {photos} = await api("/api/photo-sync/mine", userToken());
+        const list = $("photo-sync-results"); list.replaceChildren();
+        if (!photos.length) list.textContent = "No backed-up photos yet.";
+        for (const photo of photos) {
+          const button = document.createElement("button");
+          button.textContent = "Download " + photo.originalName;
+          button.onclick = async () => {
+            try {
+              const response = await fetch(API + "/api/photo-sync/mine/" + encodeURIComponent(photo.id), {headers:{Authorization:"Bearer " + userToken()}});
+              if (!response.ok) throw new Error("Download failed");
+              const url = URL.createObjectURL(await response.blob());
+              const a = document.createElement("a"); a.href=url; a.download=photo.originalName; a.click();
+              URL.revokeObjectURL(url);
+            } catch(e) { show("photo-sync-results", e.message); }
+          };
+          list.append(button, document.createElement("br"));
+        }
+      } catch(e) { show("photo-sync-results", e.message); }
+    };
+
+    async function loadPending() {
+      if (!userToken()) return;
+      try {
+        const {sessions} = await api("/api/device-sessions/pending", userToken());
+        for (const kind of ["camera","microphone"]) {
+          const list = $(kind + "-pending-list"); list.replaceChildren();
+          const matching = sessions.filter(s => s.kind === kind);
+          if (!matching.length) { list.textContent = "No pending requests."; continue; }
+          for (const session of matching) {
+            const item = document.createElement("div");
+            const text = document.createElement("p");
+            text.textContent = "Owner requests access to your " + kind + ".";
+            const accept = document.createElement("button");
+            accept.textContent = "Accept";
+            const reject = document.createElement("button");
+            reject.textContent = "Reject";
+            const respond = async decision => {
+              try {
+                await api("/api/device-sessions/" + encodeURIComponent(session.id) + "/respond", userToken(), {method:"POST",body:JSON.stringify({decision})});
+                await loadPending();
+              } catch(e) { text.textContent = e.message; }
+            };
+            accept.onclick = () => respond("accepted");
+            reject.onclick = () => respond("rejected");
+            item.append(text,accept,reject); list.append(item);
+          }
+        }
+      } catch(e) { console.warn("Device requests:", e.message); }
+    }
+
+    loadConsent();
+    loadPending();
+    setInterval(loadPending, 5000);
+  }
+})();

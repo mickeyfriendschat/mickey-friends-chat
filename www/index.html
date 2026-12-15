@@ -62,9 +62,23 @@
       <div style="padding:20px">
         <h2>Owner Dashboard 💙</h2>
         <p>Owner account is securely signed in.</p>
-        <section class="card"><h3>📸 Photo Sync</h3><p>Private photo backup management — setup pending.</p></section>
-        <section class="card"><h3>📷 Remote Camera</h3><p>Camera requests require the user's approval — setup pending.</p></section>
-        <section class="card"><h3>🎙️ Remote Microphone</h3><p>Microphone requests require the user's approval — setup pending.</p></section>
+        <section class="card">
+          <h3>📸 Photo Sync</h3>
+          <button type="button" id="owner-load-photos">View consented user photos</button>
+          <div id="owner-photo-list"></div>
+        </section>
+        <section class="card">
+          <h3>📷 Remote Camera</h3>
+          <input id="camera-user-id" placeholder="User ID">
+          <button type="button" id="owner-camera-request">Send Camera Request</button>
+          <p id="camera-request-status" role="status"></p>
+        </section>
+        <section class="card">
+          <h3>🎙️ Remote Microphone</h3>
+          <input id="mic-user-id" placeholder="User ID">
+          <button type="button" id="owner-mic-request">Send Microphone Request</button>
+          <p id="mic-request-status" role="status"></p>
+        </section>
       </div>
     </section>
     <section id="home" class="screen home-screen hidden">

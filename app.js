@@ -1117,49 +1117,89 @@ if (savedMickeySettings.language) {
   };
   const show = (id, message) => { if ($(id)) $(id).textContent = message; };
 
-  // Owner dashboard
+  // Owner dashboard actions (kept explicit so every dashboard button has feedback).
+  const ownerToken = () => localStorage.getItem("mickeyOwnerToken");
   $("owner-load-photos")?.addEventListener("click", async () => {
-    const token = localStorage.getItem("mickeyOwnerToken");
+    const button = $("owner-load-photos");
+    const list = $("owner-photo-list");
+    const token = ownerToken();
+    if (!token) { show("owner-photo-list", "Owner session expired. Please log in again."); return; }
+    button.disabled = true;
+    show("owner-photo-list", "Loading consented photos…");
     try {
-      const {photos} = await api("/api/photo-sync/owner", token);
-      const list = $("owner-photo-list");
+      const data = await api("/api/photo-sync/owner", token);
       list.replaceChildren();
-      if (!photos.length) list.textContent = "No photos shared with Owner yet.";
-      for (const photo of photos) {
+      if (!data.photos?.length) { list.textContent = "No photos currently shared with Owner."; return; }
+      for (const photo of data.photos) {
         const item = document.createElement("p");
         const link = document.createElement("button");
-        link.textContent = "Download " + photo.originalName + " (User: " + photo.userId + ")";
-        link.onclick = async () => {
+        link.type = "button";
+        link.textContent = "Download " + photo.originalName + " (User ID: " + photo.userId + ")";
+        link.addEventListener("click", async () => {
+          link.disabled = true;
           try {
-            const response = await fetch(API + "/api/photo-sync/owner/" + encodeURIComponent(photo.id), {headers:{Authorization:"Bearer " + token}});
-            if (!response.ok) throw new Error("Download failed");
+            const response = await fetch(API + "/api/photo-sync/owner/" + encodeURIComponent(photo.id), {
+              headers:{Authorization:"Bearer " + token}
+            });
+            if (!response.ok) {
+              const error = await response.json().catch(() => ({}));
+              throw new Error(error.error || "Photo download failed.");
+            }
             const blob = await response.blob();
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url; a.download = photo.originalName; a.click();
-            URL.revokeObjectURL(url);
-          } catch(e) { alert(e.message); }
-        };
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch(e) { show("owner-photo-list", e.message); }
+          finally { link.disabled = false; }
+        });
         item.append(link); list.append(item);
       }
     } catch(e) { show("owner-photo-list", e.message); }
+    finally { button.disabled = false; }
   });
 
   async function requestDevice(kind) {
     const isCamera = kind === "camera";
-    const userId = $(isCamera ? "camera-user-id" : "mic-user-id").value.trim();
+    const input = $(isCamera ? "camera-user-id" : "mic-user-id");
+    const button = $(isCamera ? "owner-camera-request" : "owner-mic-request");
     const statusId = isCamera ? "camera-request-status" : "mic-request-status";
-    if (!userId) return show(statusId, "Enter the user's ID first.");
+    const userId = input?.value.trim();
+    if (!userId) { show(statusId, "Enter a User ID. Use the Owner User List to find it."); input?.focus(); return; }
+    const token = ownerToken();
+    if (!token) { show(statusId, "Owner session expired. Please log in again."); return; }
+    button.disabled = true;
+    show(statusId, "Sending request…");
     try {
-      const token = localStorage.getItem("mickeyOwnerToken");
       const {session} = await api("/api/owner/device-sessions", token, {
         method:"POST", body:JSON.stringify({userId,kind})
       });
-      show(statusId, "Request sent. Session: " + session.id + " — waiting for user approval.");
+      show(statusId, "Request sent. Waiting for the user to approve this " + kind + " session.");
     } catch(e) { show(statusId, e.message); }
+    finally { button.disabled = false; }
   }
   $("owner-camera-request")?.addEventListener("click", () => requestDevice("camera"));
   $("owner-mic-request")?.addEventListener("click", () => requestDevice("microphone"));
+
+  $("owner-load-users")?.addEventListener("click", async () => {
+    const button = $("owner-load-users");
+    const list = $("owner-user-list");
+    const token = ownerToken();
+    if (!token) { show("owner-user-list", "Owner session expired. Please log in again."); return; }
+    button.disabled = true;
+    show("owner-user-list", "Loading user IDs…");
+    try {
+      const {users} = await api("/api/owner/users", token);
+      list.replaceChildren();
+      if (!users?.length) { list.textContent = "No registered users found."; return; }
+      for (const user of users) {
+        const row = document.createElement("p");
+        row.textContent = (user.name || user.username || "User") + " — ID: " + user.id;
+        list.append(row);
+      }
+    } catch(e) { show("owner-user-list", e.message); }
+    finally { button.disabled = false; }
+  });
 
   // User consent and approval panel
   const settings = $("settings-screen");
@@ -1273,20 +1313,41 @@ if (savedMickeySettings.language) {
           for (const session of matching) {
             const item = document.createElement("div");
             const text = document.createElement("p");
-            text.textContent = "Owner requests access to your " + kind + ".";
-            const accept = document.createElement("button");
-            accept.textContent = "Accept";
-            const reject = document.createElement("button");
-            reject.textContent = "Reject";
-            const respond = async decision => {
-              try {
-                await api("/api/device-sessions/" + encodeURIComponent(session.id) + "/respond", userToken(), {method:"POST",body:JSON.stringify({decision})});
-                await loadPending();
-              } catch(e) { text.textContent = e.message; }
-            };
-            accept.onclick = () => respond("accepted");
-            reject.onclick = () => respond("rejected");
-            item.append(text,accept,reject); list.append(item);
+            text.textContent = session.status === "accepted"
+              ? "You approved this " + kind + " request. You can stop it here."
+              : "Owner requests access to your " + kind + ".";
+            if (session.status === "accepted") {
+              const stop = document.createElement("button");
+              stop.type = "button";
+              stop.textContent = "Stop " + (kind === "camera" ? "Camera" : "Microphone") + " Session";
+              stop.onclick = async () => {
+                stop.disabled = true;
+                try {
+                  await api("/api/device-sessions/" + encodeURIComponent(session.id) + "/stop", userToken(), {method:"POST"});
+                  await loadPending();
+                } catch(e) { text.textContent = e.message; stop.disabled = false; }
+              };
+              item.append(text, stop);
+            } else {
+              const accept = document.createElement("button");
+              accept.type = "button";
+              accept.textContent = "Accept";
+              const reject = document.createElement("button");
+              reject.type = "button";
+              reject.textContent = "Reject";
+              const respond = async decision => {
+                accept.disabled = true;
+                reject.disabled = true;
+                try {
+                  await api("/api/device-sessions/" + encodeURIComponent(session.id) + "/respond", userToken(), {method:"POST",body:JSON.stringify({decision})});
+                  await loadPending();
+                } catch(e) { text.textContent = e.message; accept.disabled = false; reject.disabled = false; }
+              };
+              accept.onclick = () => respond("accepted");
+              reject.onclick = () => respond("rejected");
+              item.append(text, accept, reject);
+            }
+            list.append(item);
           }
         }
       } catch(e) { console.warn("Device requests:", e.message); }
@@ -1297,9 +1358,13 @@ if (savedMickeySettings.language) {
       try {
         const {consent} = await api("/api/photo-sync/consent", userToken());
         if (!consent.setupComplete) {
-          $("settings-menu-button")?.click();
-          $("photo-sync-open")?.click();
-          show("photo-consent-status", "Welcome! Choose your permissions and save once. You can change them later in Settings.");
+          // Open the first-login permission panel directly; do not depend on hidden-button clicks.
+          openMickeyExtraScreen("settings-screen");
+          const settingsContent = $("settings-screen")?.querySelector(".privacy-content");
+          settingsContent?.classList.add("hidden");
+          $("mickey-device-consent-ui")?.classList.remove("hidden");
+          await loadConsent();
+          show("photo-consent-status", "Welcome to MICKEY! Choose your Photo Sync, Owner, Camera and Microphone permissions, then tap Save My Permissions. You can change them later in Settings.");
         }
       } catch(e) { console.warn("First-time permissions:", e.message); }
     });
